@@ -1,0 +1,5 @@
+[
+  {"method": "GET", "path": "/js/htmx.min.js", "label": "htmx script", "description": "Embedded htmx 4.0.2 minified browser script.", "expect_status": 200, "expect_body": "htmx"},
+  {"method": "GET", "path": "/js/htmx.js", "label": "htmx script alias", "description": "Embedded htmx 4.0.2 browser script.", "expect_status": 200, "expect_body": "htmx"},
+  {"method": "GET", "path": "/js/config.json", "label": "htmx config", "description": "Active htmx.config JSON.", "expect_status": 200, "expect_body": "same-origin"}
+]
