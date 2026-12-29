@@ -1,1 +1,89 @@
-# No environment variables: set Config in Go.
+// No environment variables: set htmxapi.Config in Go.
+package main
+
+import (
+	"html/template"
+	"net/http"
+	"time"
+
+	htmxapi "github.com/SORNISITH/htmx-api"
+	"github.com/gin-gonic/gin"
+)
+
+func configureHTMX(router *gin.Engine) (*htmxapi.Module, error) {
+	hx := htmxapi.New(htmxapi.Config{
+		// Router: nil skips mounting routes; helpers and Funcs still work.
+		Router: router,
+		// Prefix: URL base for /htmx.min.js, /htmx.js, and /config.json (default "/js").
+		Prefix: "/js",
+		// CacheMaxAge: public cache duration for script routes (default 7*24*time.Hour; < 0 -> no-cache).
+		CacheMaxAge: 7 * 24 * time.Hour,
+		// AutoVary: true sets Vary: HX-Request on every response through Router.
+		AutoVary: true,
+		// Meta: htmx 4 client config merged on top of {"mode": "same-origin"}.
+		Meta: map[string]any{
+			"mode":                   "same-origin", // "same-origin" | "cors" | "no-cors"
+			"defaultSwap":            "innerHTML",   // "innerHTML" | "outerHTML" | "beforeend" | "morph" | ...
+			"defaultTimeout":         60000,         // ms before request abort
+			"defaultSettleDelay":     1,             // ms between swap and settle
+			"defaultFocusScroll":     false,         // scroll focused element into view after swap
+			"history":                true,          // true | "reload" | false
+			"transitions":            false,         // View Transitions API for swaps
+			"implicitInheritance":    false,         // true restores htmx 2 implicit inheritance
+			"noSwap":                 []any{204, 304},
+			"allowEmptySwapAfterOOB": false,
+			"prefix":                 "data-hx-",
+			"indicatorClass":         "htmx-indicator",
+			"requestClass":           "htmx-request",
+			"includeIndicatorCSS":    true,
+			"extensions":             "", // e.g. "preload,pending"
+			"inlineScriptNonce":      "", // CSP nonce for hx-csp / inline scripts
+			"metaCharacter":          "", // e.g. "-" for hx-get-inherited instead of hx-get:inherited
+			"morphIgnore":            []string{"data-htmx-powered"},
+			"morphScanLimit":         10,
+			"morphSkip":              "[hx-morph-skip]",
+			"morphSkipChildren":      "[hx-morph-skip-children]",
+			"logAll":                 false,
+		},
+	})
+	if err := hx.Init(); err != nil {
+		return nil, err
+	}
+
+	// Templates: {{hxMeta}}, {{hxScript}}, {{hxGet}}, {{hxPost}}, {{hxQuery}}, {{hxAction}}, {{hxMethod}},
+	// {{hxTarget}}, {{hxSwap}}, {{hxTrigger}}, {{hxPushURL}}, {{hxReplaceURL}}, {{hxIndicator}}, {{hxConfirm}},
+	// {{hxSelect}}, {{hxSelectOOB}}, {{hxSwapOOB}}, {{hxInclude}}, {{hxSync}}, {{hxConfig}}, {{hxStatus}},
+	// {{hxPreserve}}, {{hxBoost}}, {{hxVals}}, {{hxHeaders}}.
+	_ = template.New("page.html").Funcs(hx.Funcs())
+
+	// Route helpers:
+	router.GET("/notes", func(c *gin.Context) {
+		info := htmxapi.Request(c)
+		_ = info.Source // e.g. "button#load"
+		htmxapi.Render(c, func(g *gin.Context) {
+			g.String(http.StatusOK, "<!doctype html><html>...</html>")
+		}, func(g *gin.Context) {
+			htmxapi.Fragment(g, http.StatusOK, "<li>Loaded</li>")
+		})
+	})
+
+	router.POST("/notes", htmxapi.RequireHTMX("/notes"), func(c *gin.Context) {
+		htmxapi.Trigger(c, "notes:changed")
+		htmxapi.PushURL(c, "/notes")
+		htmxapi.Retarget(c, "#notes")
+		htmxapi.Reswap(c, "beforeend")
+		htmxapi.Fragment(c, http.StatusOK, "<li>New</li>"+string(htmxapi.Partial("#count", "innerHTML", "1")))
+	})
+
+	router.POST("/go", func(c *gin.Context) {
+		_ = htmxapi.Location(c, htmxapi.LocationOptions{
+			Path:       "/dashboard",
+			Target:     "#main",
+			Swap:       "innerHTML",
+			Transition: true,
+		})
+		htmxapi.NoSwap(c)
+	})
+
+	return hx, nil
+}
