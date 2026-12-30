@@ -1,5 +1,7 @@
 # htmx-api: htmx 4 server and helpers for Gin
 
+**[Example](https://sornisith.github.io/example/htmx-api)**
+
 Serves self-hosted htmx 4.0.2 and provides Gin request/response helpers and `html/template` functions. Works with `guard-api` CSP `Scripts: []string{"'self'"}` without a CDN or inline scripts.
 
 ## Configuration
