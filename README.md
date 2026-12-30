@@ -9,6 +9,12 @@ hx := htmxapi.New(htmxapi.Config{Router: r})
 err := hx.Init()
 ```
 
+Run the interactive example:
+
+```bash
+cd example && go run .
+```
+
 ### Config
 
 | Field | Type | Default |
