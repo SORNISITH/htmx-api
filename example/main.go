@@ -245,9 +245,8 @@ func logPartial(c *gin.Context, action string) string {
 const pageTwoHTML = `<!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><title>Page Two</title>
-<style>body{margin:0;padding:1rem;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}a{color:var(--nz-primary,#1f5fa8)}select{font:inherit;padding:.3rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-radius:var(--nz-round,0)}</style></head>
+<style>body{margin:0;padding:1rem;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}a{color:var(--nz-primary,#1f5fa8)}</style></head>
 <body>
-  <div style="display:flex;justify-content:flex-end"><label>Theme <select onchange="location='/?theme='+this.value"><option value="">Default</option>{{range .Themes}}<option value="{{.Name}}" {{if eq .Name $.Theme.Name}}selected{{end}}>{{.Name}}</option>{{end}}</select></label></div>
   <h1>Page Two</h1>
   <p>Full page load (non-htmx).</p>
   <p><a href="/">Back</a></p>
@@ -263,9 +262,10 @@ const homeHTML = `<!doctype html>
   {{hxMeta}}
   {{hxScript}}
   <style>
-  body{margin:0;padding:1rem;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}
-  main{max-width:52rem;margin:auto}
-  .bar{display:flex;justify-content:flex-end}
+  body{margin:0;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}
+  main{padding:1rem;max-width:52rem;margin:auto}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.6rem 1rem;background:var(--nz-panel,#fff);border-bottom:var(--nz-border,1px solid #ccc)}
+  .bar h1{font-size:1rem;margin:0}
   button,input,select{font:inherit;padding:.4rem .6rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-radius:var(--nz-round,0)}
   button{background:var(--nz-primary,#1f5fa8);color:var(--nz-on-primary,#fff);border-color:var(--nz-primary,#1f5fa8);cursor:pointer}
   a{color:var(--nz-primary,#1f5fa8)}
@@ -274,11 +274,11 @@ const homeHTML = `<!doctype html>
   </style>
 </head>
 <body>
-<main>
-  <div class="bar">
-    <label>Theme <select onchange="location='/?theme='+this.value"><option value="">Default</option>{{range .Themes}}<option value="{{.Name}}" {{if eq .Name $.Theme.Name}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-  </div>
+<header class="bar">
   <h1>htmx-api Example (htmx 4.0.2)</h1>
+  <label>Theme <select onchange="location='/?theme='+this.value"><option value="">Default</option>{{range .Themes}}<option value="{{.Name}}" {{if eq .Name $.Theme.Name}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
+</header>
+<main>
   <p>Serving <a href="/js/htmx.min.js">/js/htmx.min.js</a> and <a href="/js/config.json">/js/config.json</a>.</p>
   {{if .Notice}}<p><b>{{.Notice}}</b></p>{{end}}
 
