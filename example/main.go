@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	_ "embed"
 	"fmt"
 	"html"
 	"html/template"
@@ -14,6 +15,9 @@ import (
 	themeui "github.com/SORNISITH/theme-ui"
 	"github.com/gin-gonic/gin"
 )
+
+//go:embed index.html
+var homeHTML string
 
 // main [Private]: starts the htmx-api example server.
 func main() {
@@ -250,114 +254,6 @@ const pageTwoHTML = `<!doctype html>
   <h1>Page Two</h1>
   <p>Full page load (non-htmx).</p>
   <p><a href="/">Back</a></p>
-</body>
-</html>
-`
-
-const homeHTML = `<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <title>htmx-api Example</title>
-  {{hxMeta}}
-  {{hxScript}}
-  <style>
-  body{margin:0;font:16px/1.5 var(--nz-font,system-ui,sans-serif);background:var(--nz-bg,#f2f2f2);color:var(--nz-text,#222)}
-  main{padding:1rem;max-width:52rem;margin:auto}
-  .bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:.6rem 1rem;background:var(--nz-panel,#fff);border-bottom:var(--nz-border,1px solid #ccc)}
-  .bar h1{font-size:1rem;margin:0}
-  button,input,select{font:inherit;padding:.4rem .6rem;border:1px solid var(--nz-line,#ccc);background:var(--nz-panel,#fff);color:var(--nz-text,#222);border-radius:var(--nz-round,0)}
-  button{background:var(--nz-primary,#1f5fa8);color:var(--nz-on-primary,#fff);border-color:var(--nz-primary,#1f5fa8);cursor:pointer}
-  a{color:var(--nz-primary,#1f5fa8)}
-  fieldset,pre{border:var(--nz-border,1px solid #ccc);border-radius:var(--nz-round,0);background:var(--nz-panel,#fff)}
-  pre{padding:.6rem;white-space:pre-wrap}
-  </style>
-</head>
-<body>
-<header class="bar">
-  <h1>htmx-api Example (htmx 4.0.2)</h1>
-  <label>Theme <select onchange="location='/?theme='+this.value"><option value="">Default</option>{{range .Themes}}<option value="{{.Name}}" {{if eq .Name $.Theme.Name}}selected{{end}}>{{.Name}}</option>{{end}}</select></label>
-</header>
-<main>
-  <p>Serving <a href="/js/htmx.min.js">/js/htmx.min.js</a> and <a href="/js/config.json">/js/config.json</a>.</p>
-  {{if .Notice}}<p><b>{{.Notice}}</b></p>{{end}}
-
-  <fieldset>
-    <legend>Last Request Info (<code>htmxapi.Request(c)</code>)</legend>
-    <pre id="log">Click any button below to see what htmx sent and what htmx-api did.</pre>
-  </fieldset>
-  <br>
-
-  <h2>1. Swap part of a page vs swap whole page</h2>
-  <p>
-    <button id="btn-part" {{hxGet "/" "#part-out"}}>Swap ONLY #part-out (partial)</button>
-    <a href="/page-two" {{hxBoost}}>Swap whole body to Page Two (hx-boost)</a>
-    <a href="/page-two">Normal browser link to Page Two</a>
-  </p>
-  <div id="part-out">[#part-out]</div>
-  <hr>
-
-  <h2>2. Swap modes (innerHTML, outerHTML, beforeend, remove)</h2>
-  <p>
-    <button {{hxGet "/swap/inner" "#inner-box"}} {{hxSwap "innerHTML"}}>Swap innerHTML</button>
-    <button {{hxGet "/swap/outer" "#outer-box"}} {{hxSwap "outerHTML"}}>Swap outerHTML</button>
-    <button {{hxPost "/swap/append" "#list"}} {{hxSwap "beforeend"}}>Append item (beforeend)</button>
-  </p>
-  <div id="inner-box">[#inner-box]</div>
-  <div id="outer-box">[#outer-box]</div>
-  <ul id="list"></ul>
-  <hr>
-
-  <h2>3. Swap multiple parts at once (&lt;hx-partial&gt; + hx-swap-oob)</h2>
-  <p>
-    <button {{hxPost "/demo/multi" "#multi-out"}}>Update main + badge + OOB</button>
-    Badge (#partial-badge): <b id="partial-badge">{{.Count}}</b>
-  </p>
-  <div id="multi-out">[#multi-out]</div>
-  <div id="oob-box">[#oob-box]</div>
-  <hr>
-
-  <h2>4. Server overrides target / swap / select</h2>
-  <p>
-    <button {{hxPost "/demo/retarget" "#origin-box"}}>Retarget + Reswap (server moves swap to #override-box)</button>
-    <button {{hxGet "/demo/reselect" "#origin-box"}}>Reselect (server keeps only #pick-me)</button>
-  </p>
-  <div id="origin-box">[#origin-box]</div>
-  <div id="override-box">[#override-box]</div>
-  <hr>
-
-  <h2>5. URL &amp; Navigation (PushURL, ReplaceURL, Redirect, Location)</h2>
-  <p>
-    <button {{hxPost "/demo/push-url" "#nav-out"}}>PushURL (/items/42)</button>
-    <button {{hxPost "/demo/replace-url" "#nav-out"}}>ReplaceURL (/)</button>
-    <button {{hxPost "/demo/redirect"}}>Redirect</button>
-    <button {{hxPost "/demo/location"}}>Location (client-side)</button>
-  </p>
-  <div id="nav-out">[#nav-out]</div>
-  <hr>
-
-  <h2>6. Events, Status 422, NoSwap (204), RequireHTMX, hxAction</h2>
-  <p>
-    <button {{hxPost "/demo/trigger" "#event-out"}}>Fire HX-Trigger</button>
-    <button {{hxPost "/demo/noswap" "#event-out"}}>NoSwap (204)</button>
-  </p>
-  <div id="event-out">[#event-out]</div>
-  <div id="ping-out" {{hxGet "/demo/ping-listener" "#ping-out"}} {{hxTrigger "demo:ping from:body"}}>[waiting for demo:ping]</div>
-
-  <form {{hxPost "/demo/status" "#status-out"}} {{hxStatus "422" "target:#status-err"}}>
-    <input name="code" placeholder="empty = 422, text = 200">
-    <button type="submit">Test hx-status:422</button>
-  </form>
-  <div id="status-err"></div>
-  <div id="status-out">[#status-out]</div>
-
-  <p>
-    <button {{hxGet "/demo/only-htmx" "#guard-out"}}>Call RequireHTMX via htmx</button>
-    <a href="/demo/only-htmx" target="_blank">Open RequireHTMX directly (400 JSON)</a>
-    <button {{hxAction "/demo/action"}} {{hxMethod "POST"}} {{hxTarget "#guard-out"}} {{hxVals .DemoVals}} {{hxHeaders .DemoHeaders}}>Test hxAction + hxVals + hxHeaders</button>
-  </p>
-  <div id="guard-out">[#guard-out]</div>
-</main>
 </body>
 </html>
 `
